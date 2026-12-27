@@ -94,12 +94,17 @@ footer{background:var(--g0);border-top:2px solid var(--gold);overflow:hidden;whi
 @media(max-width:999px),(max-aspect-ratio:3/2){#hd{flex:1 1 0}#dmi img{width:2.8rem;height:2.8rem}header .hero,header .clk{order:1}}
 img.logo{border:0;border-radius:0;background:transparent;object-fit:contain}
 
+#fs{position:fixed;right:.6rem;bottom:3.6rem;z-index:60;opacity:.18;background:none;border:1px solid currentColor;border-radius:2rem;color:var(--txt);padding:.35rem .8rem;font:600 .8rem Poppins,sans-serif;cursor:pointer}#fs:hover,#fs:focus-visible{opacity:1}
+:fullscreen #fs{opacity:.07}:fullscreen #fs:hover{opacity:1}
+img.logo{border:0;border-radius:0;background:transparent;object-fit:contain}
+#dmi{zoom:var(--z-hd,1)}#dmi img{width:4.2rem;height:4.2rem;background:transparent;border:0;padding:0;border-radius:0}
+@media(max-width:999px),(max-aspect-ratio:3/2){#dmi img{width:2.8rem;height:2.8rem}}
 </style></head><body>
 <header><div id="hd"></div><div class="c hero"><div id="hn">Memuat…</div><div id="hc">--:--:--</div></div><div class="c clk"><div><div id="dn"></div><div id="dm"></div><div id="dh"></div></div><div id="hclk">--:--:--</div></div><div id="dmi"></div></header>
 <main><section id="cL"><div class="c" id="jd"></div><div class="c" id="pj"></div></section><section id="cC"><div class="sw" id="sw"><div class="c sl" id="sl"></div><div class="c wx" id="wx"><div id="wxi">⛅</div><div><div id="wxt">--°C</div><div id="wxm"></div></div><div><div id="wxd">Memuat cuaca…</div><div id="wxs"></div></div></div></div><div class="c" id="ic"><div class="t">📢 Informasi</div><div id="inf"></div></div></section><section id="cR"></section></main>
 <footer><div id="rt"></div></footer>
 <div id="ov"></div><button id="adm" title="Admin">⚙</button>
-<button id="snd">🔊 Aktifkan suara (tekan tombol apa saja)</button>
+<button id="fs" title="Layar penuh">⛶ Full screen</button>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbyDxeuBh6HTK4-YuC809RJG9Uo_ty9ibfac-UFQHtk_aOFKPt99oZF2DQ6bxAmkZRqjSg/exec';
 function callApi(fn,args){
@@ -169,7 +174,7 @@ function applyTheme(raw){const s=cfg(raw),t=themeOf(s),st=document.documentEleme
 /* cuaca (Open-Meteo lewat server, di-cache 15 menit) */
 const WM=[[0,'Cerah','☀️','🌙'],[1,'Cerah Berawan','🌤️','🌙'],[2,'Berawan Sebagian','⛅','☁️'],[3,'Mendung','☁️','☁️'],[45,'Berkabut','🌫️','🌫️'],[51,'Gerimis','🌦️','🌧️'],[61,'Hujan Ringan','🌧️','🌧️'],[63,'Hujan Sedang','🌧️','🌧️'],[65,'Hujan Lebat','🌧️','🌧️'],[71,'Salju','🌨️','🌨️'],[80,'Hujan Lokal','🌦️','🌧️'],[82,'Hujan Deras','⛈️','⛈️'],[95,'Badai Petir','⛈️','⛈️']];
 let WX=null,WK='',WL=0;
-function drawWx(){if(!WX||!D)return;const w=WX,m=WM.filter(x=>x[0]<=w.c).pop()||WM[0],s=cfg(D.Setting),loc=s.cuaca_nama||(s.wilayah&&s.wilayah!='Manual'?s.wilayah.split(',')[0]:'');
+function drawWx(){if(!WX||!D)return;const w=WX,m=WM.filter(x=>x[0]<=w.c).pop()||WM[0],s=cfg(D.Setting),loc=s.wilayah&&s.wilayah!='Manual'?s.wilayah.split(',')[0]:s.cuaca_nama;
  $('wxi').textContent=w.day?m[2]:m[3];$('wxt').textContent=w.t+'°C';$('wxm').textContent=w.min+'° / '+w.max+'°';
  $('wxd').textContent=m[1]+(loc?' • '+loc:'');$('wxs').textContent='💧 '+w.h+'%  💨 '+w.w+' km/j  ☔ '+w.pop+'%'}
 function loadWx(){if(!D||cfg(D.Setting).cuaca_tampil=='TIDAK'||WL)return;WL=1;setTimeout(()=>WL=0,20000);
@@ -209,10 +214,13 @@ function ac(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if
 function chime(){const c=ac();if(!c)return;const t0=c.currentTime+.05,N=[784,988,1175,988];
  for(let k=0;k<3;k++)N.forEach((fq,i)=>{const t=t0+k*2.4+i*.5,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=fq;o2.type='sine';o2.frequency.value=fq*2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g);o2.connect(g);g.connect(c.destination);o.start(t);o2.start(t);o.stop(t+.75);o2.stop(t+.75)})}
 function alarm(){chime();const f=D&&D.Setting.alarm_file;if(f){try{new Audio(f).play().catch(()=>{})}catch(e){}}}
-function unlock(){ac();const b=$('snd');if(!b.dataset.on){b.dataset.on=1;b.textContent='🔔 Tes alarm';b.classList.add('on')}}
+function unlock(){ac()}
+unlock();
 ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,true));
 document.addEventListener('visibilitychange',()=>{if(ctx)ac()});
-$('snd').onclick=()=>{ac();chime()};
+$('fs').onclick=()=>{const d=document,e=d.documentElement;
+ if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=e.requestFullscreen||e.webkitRequestFullscreen;if(r)r.call(e)}};
 function media(x){const u=(x.url||'').trim(),m=u.match(/[-\w]{25,}/),dr=/drive\.google/.test(u);
  if((x.tipe||'').toLowerCase()=='video')return dr&&m?`<video src="https://drive.google.com/uc?export=download&id=${m[0]}" autoplay muted loop playsinline onerror="this.outerHTML='<iframe src=&quot;https://drive.google.com/file/d/${m[0]}/preview&quot; allow=autoplay></iframe>'"></video>`:`<video src="${esc(u)}" autoplay muted loop playsinline></video>`;
  return `<img src="${esc(dg(u))}">`}
@@ -266,7 +274,7 @@ function tick(){if(!D)return;const now=new Date(),k=now.toDateString();if(cache.
  else{$('ov').className='';$('ov').dataset.k='';dis=''}}
 load();setInterval(load,15000);setInterval(tick,1000);
 </script><style>
-body.tv #adm,body.tv #snd{display:none}
+body.tv #adm,body.tv #fs{display:none}
 #lg,#as,#fm{position:fixed;inset:0;z-index:80;display:none;font:15px/1.4 Roboto,Arial,sans-serif;color:#1a2e24}
 #lg.on{display:grid;place-items:center;background:radial-gradient(900px 500px at 30% 0,var(--gl,#1d6b45),var(--g0,#052e20))}
 .lc{background:#fff;border-radius:18px;padding:28px;width:min(380px,92vw);box-shadow:0 20px 60px #0008;text-align:center}
@@ -411,7 +419,7 @@ function prof(){$('ct').innerHTML=`<div class="w"><h2>Profil</h2><div class="cd"
 
 /* ---------- SETTING: wilayah, durasi, tema, huruf, ukuran card, cuaca ---------- */
 /* [nama, lintang, bujur, zona] */
-const WIL=[['Cikarang Barat, Kab. Bekasi',-6.2615,107.154,7],['Jakarta',-6.2088,106.8456,7],['Bekasi',-6.2383,106.9756,7],['Bogor',-6.595,106.8166,7],['Depok',-6.4025,106.7942,7],['Tangerang',-6.1783,106.63,7],['Serang',-6.1201,106.1503,7],['Bandung',-6.9175,107.6191,7],['Cirebon',-6.7063,108.557,7],['Semarang',-6.9667,110.4167,7],['Yogyakarta',-7.7956,110.3695,7],['Surakarta (Solo)',-7.5755,110.8243,7],['Surabaya',-7.2575,112.7521,7],['Malang',-7.9666,112.6326,7],['Banda Aceh',5.5483,95.3238,7],['Medan',3.5952,98.6722,7],['Padang',-0.9471,100.4172,7],['Pekanbaru',0.5071,101.4478,7],['Batam',1.0456,104.0305,7],['Tanjungpinang',0.9187,104.4554,7],['Jambi',-1.6101,103.6131,7],['Palembang',-2.9761,104.7754,7],['Pangkalpinang',-2.1316,106.1169,7],['Bengkulu',-3.8004,102.2655,7],['Bandar Lampung',-5.4292,105.2625,7],['Pontianak',-0.0263,109.3425,7],['Palangkaraya',-2.2161,113.9135,7],['Banjarmasin',-3.3194,114.5908,8],['Samarinda',-0.5022,117.1536,8],['Balikpapan',-1.2379,116.8529,8],['Denpasar',-8.6705,115.2126,8],['Mataram',-8.5833,116.1167,8],['Kupang',-10.1772,123.607,8],['Makassar',-5.1477,119.4327,8],['Palu',-0.9003,119.8779,8],['Manado',1.4748,124.8421,8],['Gorontalo',0.5435,123.0568,8],['Kendari',-3.9985,122.5129,8],['Mamuju',-2.6748,118.8863,8],['Ambon',-3.6954,128.1814,9],['Ternate',0.7833,127.3667,9],['Jayapura',-2.5337,140.7181,9],['Sorong',-0.8762,131.2558,9],['Manokwari',-0.8615,134.062,9]];
+const WIL=[['Cikarang Barat, Kab. Bekasi',-6.2615,107.154,7],...[['Babelan',-6.163,107.022],['Bojongmangu',-6.468,107.17],['Cabangbungin',-6.022,107.11],['Cibarusah',-6.43,107.1],['Cibitung',-6.255,107.095],['Cikarang Pusat',-6.35,107.175],['Cikarang Selatan',-6.34,107.12],['Cikarang Timur',-6.29,107.2],['Cikarang Utara',-6.265,107.165],['Karangbahagia',-6.2,107.18],['Kedungwaringin',-6.27,107.26],['Muara Gembong',-6,107.04],['Pebayuran',-6.17,107.25],['Serang Baru',-6.39,107.11],['Setu',-6.345,107.035],['Sukakarya',-6.11,107.19],['Sukatani',-6.17,107.18],['Sukawangi',-6.11,107.1],['Tambelang',-6.13,107.13],['Tambun Selatan',-6.26,107.06],['Tambun Utara',-6.2,107.06],['Tarumajaya',-6.1,106.99]].map(k=>[k[0]+', Kab. Bekasi',k[1],k[2],7]),['Jakarta',-6.2088,106.8456,7],['Bekasi',-6.2383,106.9756,7],['Bogor',-6.595,106.8166,7],['Depok',-6.4025,106.7942,7],['Tangerang',-6.1783,106.63,7],['Serang',-6.1201,106.1503,7],['Bandung',-6.9175,107.6191,7],['Cirebon',-6.7063,108.557,7],['Semarang',-6.9667,110.4167,7],['Yogyakarta',-7.7956,110.3695,7],['Surakarta (Solo)',-7.5755,110.8243,7],['Surabaya',-7.2575,112.7521,7],['Malang',-7.9666,112.6326,7],['Banda Aceh',5.5483,95.3238,7],['Medan',3.5952,98.6722,7],['Padang',-0.9471,100.4172,7],['Pekanbaru',0.5071,101.4478,7],['Batam',1.0456,104.0305,7],['Tanjungpinang',0.9187,104.4554,7],['Jambi',-1.6101,103.6131,7],['Palembang',-2.9761,104.7754,7],['Pangkalpinang',-2.1316,106.1169,7],['Bengkulu',-3.8004,102.2655,7],['Bandar Lampung',-5.4292,105.2625,7],['Pontianak',-0.0263,109.3425,7],['Palangkaraya',-2.2161,113.9135,7],['Banjarmasin',-3.3194,114.5908,8],['Samarinda',-0.5022,117.1536,8],['Balikpapan',-1.2379,116.8529,8],['Denpasar',-8.6705,115.2126,8],['Mataram',-8.5833,116.1167,8],['Kupang',-10.1772,123.607,8],['Makassar',-5.1477,119.4327,8],['Palu',-0.9003,119.8779,8],['Manado',1.4748,124.8421,8],['Gorontalo',0.5435,123.0568,8],['Kendari',-3.9985,122.5129,8],['Mamuju',-2.6748,118.8863,8],['Ambon',-3.6954,128.1814,9],['Ternate',0.7833,127.3667,9],['Jayapura',-2.5337,140.7181,9],['Sorong',-0.8762,131.2558,9],['Manokwari',-0.8615,134.062,9]];
 const COL=[['g1','Latar atas'],['g0','Latar bawah / header'],['gl','Cahaya latar'],['gold','Aksen / judul card'],['txt','Teks utama'],['mut','Teks redup'],['card','Warna card'],['btn','Tombol'],['btnt','Teks tombol'],['on','Teks di atas aksen'],['in','Angka masuk'],['out','Angka keluar']];
 const qs=k=>document.querySelector('#ct [data-s="'+k+'"]'),gat=()=>{const o={};document.querySelectorAll('#ct .sf').forEach(i=>o[i.dataset.s]=i.value);return o};
 let SV={};
@@ -437,7 +445,7 @@ function sett(){gs('adminGet',[TK,'Setting'],d=>{const m={};d.rows.forEach(r=>m[
  <div class="cg">${COL.map(c=>`<div class="cl"><input class="sf" type="color" data-s="w_${c[0]}" value="${t[c[0]]}"><span>${c[1]}</span></div>`).join('')}${I('w_op','Kepekatan card (0-100%)',0,100).replace(`value="${esc(SV.w_op)}"`,`value="${t.op}"`)}</div><div id="mp"></div></div>
  <div class="cd"><h3>🔤 Jenis Huruf</h3><div class="cg">${L('font_utama','Judul / header',FN)}${L('font_isi','Isi card',FN)}${L('font_jam','Jam digital',FN)}</div></div>
  <div class="cd"><h3>🔠 Besar Huruf Tiap Card</h3><p class="hn">100% = ukuran standar. Naikkan untuk TV yang jauh dari jamaah, turunkan bila card terlalu penuh.</p><div class="cg">${ZK.map(z=>`<div><label>${z[1]}: <b id="zv_${z[0]}">${esc(SV['z_'+z[0]])}%</b></label><input class="sf" type="range" min="50" max="200" step="5" data-s="z_${z[0]}" value="${esc(SV['z_'+z[0]])}"></div>`).join('')}</div></div>
- <div class="cd"><h3>⛅ Cuaca di Header</h3><p class="hn">Cuaca mengikuti lintang/bujur wilayah di atas (sumber: Open-Meteo, diperbarui tiap 15 menit).</p><div class="cg">${L('cuaca_tampil','Tampilkan cuaca',[['YA','Ya'],['TIDAK','Tidak']])}${X('cuaca_nama','Nama lokasi (kosong = nama wilayah)')}</div></div>
+ <div class="cd"><h3>⛅ Cuaca di Header</h3><p class="hn">Cuaca mengikuti lintang/bujur wilayah di atas (sumber: Open-Meteo, diperbarui tiap 15 menit).</p><div class="cg">${L('cuaca_tampil','Tampilkan cuaca',[['YA','Ya'],['TIDAK','Tidak']])}${X('cuaca_nama','Nama lokasi (hanya untuk wilayah Manual)')}</div></div>
  <div class="sv"><button class="bt" data-sv>💾 Simpan Semua</button><span class="hn" style="margin:0">TV memperbarui tampilan otomatis dalam beberapa detik.</span></div>
  <div class="cd"><h3>📺 Pratinjau TV</h3><div id="pvw"></div></div></div>`;
  mp();gs('getUrl',[],u=>{if(u&&$('pvw'))$('pvw').innerHTML=`<div class="fr"><iframe id="pvf" src="${u}?tv=1"></iframe></div>`})})}
