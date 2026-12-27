@@ -335,6 +335,15 @@ body.tv #adm,body.tv #fs{display:none}
 @media(min-width:800px){.gg{grid-template-columns:repeat(3,1fr)}}
 @media print{#ah,#nv,.tool,.tabs,.bk{display:none!important}#as{position:static}}
 </style>
+<style>
+#ct .tw,#ct .tw *{animation:none!important;opacity:1}
+.rpt{color:#000;font:14px/1.5 Arial,sans-serif}.rpt .kop{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-bottom:3px double #000;padding-bottom:8px}.rpt .kop img{width:70px;height:70px;object-fit:contain}
+.rpt h3,.rpt .c2{text-align:center}.rpt h3{margin-top:14px}.rpt h4{margin:16px 0 6px}
+.rpt table{width:100%;border-collapse:collapse}.rpt th,.rpt td{border:1px solid #777;padding:5px 8px;text-align:left;vertical-align:top}.rpt th{background:#eee}.rpt .n{text-align:right;white-space:nowrap}.rpt .j{font-weight:700}
+.rpt .ttd{display:flex;justify-content:space-around;text-align:center;margin-top:36px;break-inside:avoid}
+#prn{display:none}
+@media print{@page{margin:15mm}body.pr{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important}body.pr>*{display:none!important}body.pr>#prn{display:block!important}#prn *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#prn tr{break-inside:avoid}}
+</style>
 <div id="lg"><div class="lc"><div style="font-size:42px">🕌</div><h2>Admin Masjid</h2><p>Masuk untuk mengelola data masjid</p>
 <input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password">
 <div id="le"></div><button class="bt" id="lgo">Masuk</button><button class="bt lk" id="lback">← Kembali ke TV</button></div></div>
@@ -371,12 +380,12 @@ $('lback').onclick=()=>$('lg').classList.remove('on');
 const login=()=>{$('le').textContent='';google.script.run.withSuccessHandler(r=>{TK=r.token;WHO=r.nama;ROLE=r.role;$('lp').value='';$('lg').classList.remove('on');NAV='home';show()}).withFailureHandler(e=>$('le').textContent=e.message||e).login($('lu').value,$('lp').value)};
 $('lgo').onclick=login;$('lp').onkeydown=e=>{if(e.key=='Enter')login()};
 function hdr(){const s=(D&&D.Setting)||{};$('ah').innerHTML=`${s.logo_url?`<img class="lg" src="${esc(dg(s.logo_url))}">`:'<div class="lg">🕌</div>'}<div><b>${esc(s.nama_masjid||'Admin Masjid')}</b><small>${esc(s.alamat||'')}</small></div><button data-out>Keluar</button>`}
-function show(){$('as').classList.add('on');hdr();nav(NAV)}
+function show(){$('as').classList.add('on');hdr();applyUser();nav(NAV)}
 function nav(id){NAV=id;const N=[['home','🏠','Beranda'],['data','🗂️','Data'],['lap','🖨️','Laporan']];if(ROLE=='admin'){N.push(['usr','🔐','Pengguna']);N.push(['set','🎨','Setting'])}N.push(['prof','⚙️','Profil']);
  $('nv').innerHTML=N.map(n=>`<button data-nav="${n[0]}" class="${n[0]==id?'on':''}"><i>${n[1]}</i>${n[2]}</button>`).join('');G=null;
  if(id=='home')gs('getUrl',[],u=>{$('ct').innerHTML=`<div class="w"><h2>Beranda</h2>${u?`<div class="fr"><iframe src="${u}?tv=1"></iframe></div><p style="margin-top:8px;color:#667">Pratinjau langsung tampilan TV.</p>`:'<div class="cd">Deploy sebagai Web App agar pratinjau tampil.</div>'}</div>`});
  else if(id=='data')$('ct').innerHTML=`<div class="w"><h2>Data</h2><div class="gg">${GR.map((g,i)=>`<button class="gc" data-g="${i}"><i>${g[0]}</i>${g[1]}</button>`).join('')}</div></div>`;
- else if(id=='lap')tbl('kas',1);else if(id=='usr')tbl('usr');else if(id=='set'&&ROLE=='admin')sett();else prof()}
+ else if(id=='lap')lap();else if(id=='usr')tbl('usr');else if(id=='set'&&ROLE=='admin')sett();else prof()}
 
 /* ---------- tabel ---------- */
 function tbl(k,rep){const d=TB[k],g=G!=null?GR[G]:null;S={k,d,rep,q:'',a:'',b:'',rows:[],R:[]};
@@ -412,8 +421,33 @@ function up(acc,cb){const i=document.createElement('input');i.type='file';i.acce
   if(!f.type.startsWith('image/')||f.type=='image/gif')return send(f.type,f.name,r.result.split(',')[1]);
   const im=new Image();im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const m=f.type=='image/jpeg'?'image/jpeg':'image/png';send(m,f.name.replace(/\.\w+$/,'')+(m=='image/png'?'.png':'.jpg'),c.toDataURL(m,.85).split(',')[1])};im.onerror=()=>send(f.type,f.name,r.result.split(',')[1]);im.src=r.result};r.readAsDataURL(f)};i.click()}
 
+/* ---------- tema user & laporan bulanan ---------- */
+const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const ls={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let PICK='',KAS=[];
+function applyUser(){const id=ROLE=='user'?ls.get('tema_'+WHO):'',p=PRE[id];['as','fm'].forEach(x=>{const s=$(x).style;if(p){s.setProperty('--abtn',id=='terang'?p.gold:p.g1);s.setProperty('--abtnt','#fff')}else{s.removeProperty('--abtn');s.removeProperty('--abtnt')}})}
+function temaCard(){PICK=ls.get('tema_'+WHO);const b=(id,n,c)=>`<button type="button" data-tm="${id}" class="${PICK==id?'on':''}"><div class="sw"><i style="background:${c}"></i></div>${n}</button>`;
+ return `<div class="cd" style="max-width:600px"><h3>🎨 Tema Aplikasi</h3><div class="pre">${b('','Ikuti TV','#999')}${Object.keys(PRE).map(id=>b(id,PRE[id].n,id=='terang'?PRE[id].gold:PRE[id].g1)).join('')}</div><button class="bt" data-tsave>💾 Simpan Tema</button></div>`}
+function lap(){const bln=td().slice(0,7);
+ $('ct').innerHTML=`<div class="w"><div class="cd"><label>Bulan</label><input type="month" id="lbulan" value="${bln}"><label>Nama Bendahara</label><input id="lbn" value="${esc(ls.get('bendahara'))}"><label>Nama Ketua DKM</label><input id="lkt" value="${esc(ls.get('ketua'))}"><button class="bt" data-cetak>🖨️ Cetak / PDF</button></div><div class="cd" id="lrp">Memuat…</div></div>`;
+ KAS=null;gs('adminList',[TK,'Kas'],r=>{KAS=r.rows;lapDraw()})}
+function lapDraw(){if(!$('lrp')||!KAS)return;const s=(D&&D.Setting)||{},k=$('lbulan').value||td().slice(0,7);let awal=0;const M=[],K=[];
+ KAS.forEach(r=>{const t=pd(r.tanggal)||pd(r.dibuat),b=t.slice(0,7)||'0000-00',i=num(r.masuk),o=num(r.keluar);
+  if(b<k)awal+=i-o;else if(b==k){if(i)M.push([t,r.keterangan,i]);if(o)K.push([t,r.keterangan,o])}});
+ const sum=a=>a.reduce((x,r)=>x+r[2],0),tm=sum(M),tk=sum(K);
+ const tab=a=>`<table><thead><tr><th>No</th><th>Tanggal</th><th>Keterangan</th><th class="n">Jumlah</th></tr></thead><tbody>${a.sort((x,y)=>x[0].localeCompare(y[0])).map((r,i)=>`<tr><td>${i+1}</td><td>${fd(r[0])}</td><td>${esc(r[1])}</td><td class="n">${rp(r[2])}</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada transaksi</td></tr>'}<tr class="j"><td colspan="3">Total</td><td class="n">${rp(sum(a))}</td></tr></tbody></table>`;
+ const ttd=(j,n)=>`<div>${j}<br><br><br><br><b>( ${esc(n)||'........................'} )</b></div>`;
+ $('lrp').innerHTML=`<div class="rpt"><div class="kop">${s.logo_url?`<img src="${esc(dg(s.logo_url))}">`:''}<div><h2>${esc(s.nama_masjid)}</h2><p>${esc(s.alamat)}</p></div></div><h3>LAPORAN KEUANGAN</h3><p class="c2">Bulan ${BL[+k.slice(5)-1]} ${k.slice(0,4)}</p>
+ <h4>1. Neraca</h4><table><tbody><tr><td>Saldo Awal</td><td class="n">${rp(awal)}</td></tr><tr><td>Total Pemasukan</td><td class="n">${rp(tm)}</td></tr><tr><td>Total Pengeluaran</td><td class="n">${rp(tk)}</td></tr><tr class="j"><td>Saldo Akhir</td><td class="n">${rp(awal+tm-tk)}</td></tr></tbody></table>
+ <h4>2. Detail Pemasukan</h4>${tab(M)}<h4>3. Detail Pengeluaran</h4>${tab(K)}<div class="ttd">${ttd('Bendahara',$('lbn').value)}${ttd('Ketua DKM',$('lkt').value)}</div></div>`}
+$('ct').addEventListener('input',e=>{const i=e.target.id;if(i=='lbn')ls.set('bendahara',e.target.value);if(i=='lkt')ls.set('ketua',e.target.value);if(['lbn','lkt','lbulan'].includes(i))lapDraw()});
+$('ct').addEventListener('click',e=>{const t=e.target.closest('[data-tm],[data-tsave],[data-cetak]');if(!t)return;
+ if(t.dataset.tm!==undefined){PICK=t.dataset.tm;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
+ else if(t.dataset.tsave!==undefined){ls.set('tema_'+WHO,PICK);applyUser();T('✔ Tema disimpan')}
+ else{if(!KAS)return T('Data belum selesai dimuat');let p=$('prn');if(!p){p=document.createElement('div');p.id='prn';document.body.appendChild(p)}p.innerHTML=$('lrp').innerHTML;document.body.classList.add('pr');window.print()}});
+
 /* ---------- profil ---------- */
-function prof(){$('ct').innerHTML=`<div class="w"><h2>Profil</h2><div class="cd" style="max-width:600px"><h3>👤 ${esc(WHO)} <small>(${ROLE})</small></h3><br><input id="po" type="password" placeholder="Password lama"><input id="pn" type="password" placeholder="Password baru (min. 6 karakter)"><button class="bt" data-pw>Ganti Password</button></div><div id="pm"></div></div>`;
+function prof(){$('ct').innerHTML=`<div class="w"><h2>Profil</h2><div class="cd" style="max-width:600px"><h3>👤 ${esc(WHO)} <small>(${ROLE})</small></h3><br><input id="po" type="password" placeholder="Password lama"><input id="pn" type="password" placeholder="Password baru (min. 6 karakter)"><button class="bt" data-pw>Ganti Password</button></div><div id="pm"></div>${ROLE=='user'?temaCard():''}</div>`;
  if(ROLE=='admin')gs('adminGet',[TK,'Setting'],d=>{AD=d;const m={};d.rows.forEach(r=>m[r[0]]=r[1]);
   $('pm').innerHTML=`<div class="cd" style="max-width:600px"><h3>🏛️ Profil Masjid</h3><br>${PF.map(f=>`<label style="font-size:12px;color:#667">${f[1]}</label>${cell(f,m[f[0]])}`).join('')}<button class="bt" data-ps>💾 Simpan</button></div>`})}
 
