@@ -269,7 +269,7 @@ function tick(){if(!D)return;const now=new Date(),k=now.toDateString();if(cache.
  const inf=D.Info.filter(x=>x.jenis=='Info'),i=inf.length?Math.floor(Date.now()/10000)%inf.length:-1;if(i!==infI&&$('inf')){infI=i;$('inf').textContent=i>=0?inf[i].teks:''}
  const ph=phase(now,T);
  if(ph){const key=ph.p.n+ph.k+now.getDate();
-  if((ph.k=='adzan'||ph.k=='sholat')&&!played[key]&&ph.total-ph.left<30){played[key]=1;alarm()}
+  if((ph.k=='adzan'||(ph.k=='sholat'&&!(isJ&&ph.p.n=='Dzuhur')))&&!played[key]&&ph.total-ph.left<30){played[key]=1;alarm()}
   if(dis!==ph.p.n+ph.k+'')showOv(ph,ph.p.n+ph.k)}
  else{$('ov').className='';$('ov').dataset.k='';dis=''}}
 load();setInterval(load,15000);setInterval(tick,1000);
