@@ -425,9 +425,9 @@ function up(acc,cb){const i=document.createElement('input');i.type='file';i.acce
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const ls={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let PICK='',KAS=[];
-function applyUser(){const id=ROLE=='user'?ls.get('tema_'+WHO):'',p=PRE[id];['as','fm'].forEach(x=>{const s=$(x).style;if(p){s.setProperty('--abtn',id=='terang'?p.gold:p.g1);s.setProperty('--abtnt','#fff')}else{s.removeProperty('--abtn');s.removeProperty('--abtnt')}})}
-function temaCard(){PICK=ls.get('tema_'+WHO);const b=(id,n,c)=>`<button type="button" data-tm="${id}" class="${PICK==id?'on':''}"><div class="sw"><i style="background:${c}"></i></div>${n}</button>`;
- return `<div class="cd" style="max-width:600px"><h3>🎨 Tema Aplikasi</h3><div class="pre">${b('','Ikuti TV','#999')}${Object.keys(PRE).map(id=>b(id,PRE[id].n,id=='terang'?PRE[id].gold:PRE[id].g1)).join('')}</div><button class="bt" data-tsave>💾 Simpan Tema</button></div>`}
+function applyUser(){const id=ROLE=='user'&&D?D.Setting.tema:'',p=PRE[id];['as','fm'].forEach(x=>{const s=$(x).style;if(p){s.setProperty('--abtn',id=='terang'?p.gold:p.g1);s.setProperty('--abtnt','#fff')}else{s.removeProperty('--abtn');s.removeProperty('--abtnt')}})}
+function temaCard(){PICK=D.Setting.tema;const b=(id,n,c)=>`<button type="button" data-tm="${id}" class="${PICK==id?'on':''}"><div class="sw"><i style="background:${c}"></i></div>${n}</button>`;
+ return `<div class="cd" style="max-width:600px"><h3>🎨 Tema Aplikasi</h3><div class="pre">${Object.keys(PRE).map(id=>b(id,PRE[id].n,id=='terang'?PRE[id].gold:PRE[id].g1)).join('')}</div><button class="bt" data-tsave>💾 Simpan Tema</button></div>`}
 function lap(){const bln=td().slice(0,7);
  $('ct').innerHTML=`<div class="w"><div class="cd"><label>Bulan</label><input type="month" id="lbulan" value="${bln}"><label>Nama Bendahara</label><input id="lbn" value="${esc(ls.get('bendahara'))}"><label>Nama Ketua DKM</label><input id="lkt" value="${esc(ls.get('ketua'))}"><button class="bt" data-cetak>🖨️ Cetak / PDF</button></div><div class="cd" id="lrp">Memuat…</div></div>`;
  KAS=null;gs('adminList',[TK,'Kas'],r=>{KAS=r.rows;lapDraw()})}
@@ -443,7 +443,7 @@ function lapDraw(){if(!$('lrp')||!KAS)return;const s=(D&&D.Setting)||{},k=$('lbu
 $('ct').addEventListener('input',e=>{const i=e.target.id;if(i=='lbn')ls.set('bendahara',e.target.value);if(i=='lkt')ls.set('ketua',e.target.value);if(['lbn','lkt','lbulan'].includes(i))lapDraw()});
 $('ct').addEventListener('click',e=>{const t=e.target.closest('[data-tm],[data-tsave],[data-cetak]');if(!t)return;
  if(t.dataset.tm!==undefined){PICK=t.dataset.tm;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
- else if(t.dataset.tsave!==undefined){ls.set('tema_'+WHO,PICK);applyUser();T('✔ Tema disimpan')}
+ else if(t.dataset.tsave!==undefined){const x=PICK;gs('saveTema',[TK,x],()=>{D.Setting.tema=x;applyTheme(D.Setting);LJ='';lastRk='';applyUser();T('✔ Tema dashboard diganti')})}
  else{if(!KAS)return T('Data belum selesai dimuat');let p=$('prn');if(!p){p=document.createElement('div');p.id='prn';document.body.appendChild(p)}p.innerHTML=$('lrp').innerHTML;document.body.classList.add('pr');window.print()}});
 
 /* ---------- profil ---------- */
