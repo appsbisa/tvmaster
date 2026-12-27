@@ -408,7 +408,16 @@ function csv(){const cols=S.d.f.filter(x=>x[2]!='pw'),q=v=>'"'+String(v==null?''
 /* ---------- form ---------- */
 /* daftar nama unik yang pernah diinput (gabungan semua kolom nama pada tabel) */
 const pool=()=>{const m={};(S.d.ac||[]).forEach(k=>S.rows.forEach(r=>{const v=String(r[k]||'').trim();if(v&&v[0]!='('&&!m[v.toLowerCase()])m[v.toLowerCase()]=v}));return Object.values(m).sort((a,b)=>a.localeCompare(b,'id'))};
-function cell(x,v){const[k,,t,a]=x;v=v==null?'':v;
+
+$('fm').addEventListener('input',e=>{const i=e.target;if(!i.hasAttribute('data-rp'))return;
+ const n=i.value.slice(0,i.selectionStart).replace(/\D/g,'').length;
+ const d=i.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+ i.value=d.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ let p=0,c=0;while(p<i.value.length&&c<n){if(i.value[p]!='.')c++;p++}
+ i.setSelectionRange(p,p)});
+
+ function cell(x,v){const[k,,t,a]=x;v=v==null?'':v;
+ if(t=='rp')return `<input data-k="${k}" data-rp type="text" inputmode="numeric" placeholder="0" value="${v===''?'':num(v).toLocaleString('id-ID')}">`;
  if(t=='file')return `<div class="fl"><input data-k="${k}" value="${esc(v)}" placeholder="upload / URL"><button type="button" data-up="${a}">⬆</button></div>`;
  if(t&&t.startsWith('sel:'))return `<select data-k="${k}">${t.slice(4).split(',').map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')}</select>`;
  if(t=='area')return `<textarea data-k="${k}" rows="3">${esc(v)}</textarea>`;
@@ -506,7 +515,7 @@ function act(e){const t=e.target.closest('[data-g],[data-t],[data-nav],[data-out
  else if(ds.no!==undefined)$('fm').classList.remove('on');
  else if(ds.yes!==undefined){t.disabled=true;gs('adminDeleteRow',[TK,S.d.s,S.did],()=>{$('fm').classList.remove('on');T('✔ Data dihapus');reload()})}
  else if(ds.up!==undefined){const w=t.closest('.fl'),box=t.closest('.fb,.cd');up(ds.up,r=>{w.querySelector('input').value=r.url;const tp=box.querySelector('[data-k=tipe]');if(tp)tp.value=/video/.test(r.mime)?'video':'foto'})}
- else if(ds.ok!==undefined){const o={id:S.eid};document.querySelectorAll('#fm [data-k]').forEach(i=>o[i.dataset.k]=i.value);if(S.d.out)Object.assign(o,S.d.out(o));t.disabled=true;
+ else if(ds.ok!==undefined){const o={id:S.eid};document.querySelectorAll('#fm [data-k]').forEach(i=>o[i.dataset.k]=i.hasAttribute('data-rp')?i.value.replace(/\./g,''):i.value);if(S.d.out)Object.assign(o,S.d.out(o));t.disabled=true;
   gs('adminSaveRow',[TK,S.d.s,o],()=>{$('fm').classList.remove('on');T('✔ Tersimpan, TV diperbarui');reload()});setTimeout(()=>t.disabled=false,1500)}
  else if(ds.pre)preset(ds.pre);
  else if(ds.sv!==undefined)saveSet();
